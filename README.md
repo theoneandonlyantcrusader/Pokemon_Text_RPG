@@ -1,6 +1,6 @@
 ## Credits
 
-* **Primary Dataset:** [The Complete Pokédex Dataset]([REPO_URL](https://www.kaggle.com/datasets/cristobalmitchell/pokedex)) by Cristobal Mitchell (`CC BY-NC-SA 4.0`)
+* **Primary Dataset:** [The Complete Pokédex Dataset]((https://www.kaggle.com/datasets/cristobalmitchell/pokedex)) by Cristobal Mitchell (`CC BY-NC-SA 4.0`)
 * **Underlying Sources:** [PokéAPI](https://pokeapi.co) (`BSD-3-Clause`), [Serebii.net](https://serebii.net), and [pokemon.com](https://pokemon.com)
 * **Dataset License:** Compiled data is licensed under [CC BY-NC-SA 4.0](https://creativecommons.org).
 * **PokéAPI Copyright:** `Copyright © 2013–2023 Paul Hallett and PokéAPI contributors` (BSD-3-Clause).
