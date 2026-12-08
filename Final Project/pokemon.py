@@ -270,7 +270,6 @@ class Player:
 
     def switch_pokemon(self, pokemon):
         print(self.party)
-        f
 
     def has_usable_pokemon(self):
 
