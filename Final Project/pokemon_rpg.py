@@ -19,6 +19,9 @@ TYPE_CHART = {}
 # Move dictionary
 MOVE_DATA = {}
 
+# Pokemon moves_set
+MOVE_SET = {}
+
 with open("pokemon_utf8.csv", "r", newline = '', encoding='utf-8') as file:
     reader = csv.DictReader(file)
 
@@ -38,7 +41,7 @@ with open("pokemon_utf8.csv", "r", newline = '', encoding='utf-8') as file:
             'speed': int(row['speed'])
         }
 
-        TYPE_CHART[dex_number] = {
+        TYPE_CHART[dex_number] = { # Later find a way to simplify this
             'against_normal': row['against_normal'],
             'against_fire': row['against_fire'],
             'against_water': row['against_water'],
@@ -59,8 +62,11 @@ with open("pokemon_utf8.csv", "r", newline = '', encoding='utf-8') as file:
             'against_fairy': row['against_fairy']
         }
 
-    print(POKEDEX[25])
-    print(TYPE_CHART[25])
+with open("pokemon_moves.csv", "r", newline = '', encoding='utf-8') as file:
+    reader = csv.DictReader(file)
+
+    p
+
 # ==========================================
 # 2. POKEMON
 # ==========================================
