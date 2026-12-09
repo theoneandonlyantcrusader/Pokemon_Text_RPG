@@ -2,9 +2,9 @@
 # Email    : anthonycorco@umass.edu
 # Spire ID : 35889844
 
-import pygame
+#import pygame
 import csv
-import random
+#import random
 
 # ==========================================
 # 1. PREDEFINED GAME DATA
@@ -12,23 +12,6 @@ import random
 
 # Pokémon species dictionary
 POKEDEX = {}
-STAT_COLUMNS = {
-    "name": "english_name",
-    "generation": "gen",
-    "type1": "primary_type",
-    "type2": "secondary_type",
-    "hp": "hp",
-    "attack": "attack",
-    "defense": "defense",
-    "sp_attack": "sp_attack",
-    "sp_defense": "sp_defense",
-    "speed": "speed"
-}
-
-INTEGER_COLUMNS = {
-    "hp", "attack", "defense",
-    "sp_attack", "sp_defense", "speed"
-}
 
 # Type effectiveness
 TYPE_CHART = {}
@@ -42,21 +25,42 @@ with open("pokemon_utf8.csv", "r", newline = '', encoding='utf-8') as file:
     for row in reader:
         dex_number = int(row['national_number'])
 
-        pokemon_data = {}
-        for key, column in STAT_COLUMNS.items():
-            value = row[column]
+        POKEDEX[dex_number] = {
+            'name': row['english_name'],
+            'gen': row['gen'],
+            'type1': row['primary_type'],
+            'type2': row['secondary_type'],
+            'hp': int(row['hp']),
+            'attack': int(row['attack']),
+            'defense': int(row['defense']),
+            'sp_attack': int(row['sp_attack']),
+            'sp_defense': int(row['sp_defense']),
+            'speed': int(row['speed'])
+        }
 
-            if key in INTEGER_COLUMNS:
-                value = int(value)
-
-            elif key == "type2" and value == "":
-                value = None
-
-            pokemon_data[key] = value
-
-        POKEDEX[dex_number] = pokemon_data
+        TYPE_CHART[dex_number] = {
+            'against_normal': row['against_normal'],
+            'against_fire': row['against_fire'],
+            'against_water': row['against_water'],
+            'against_electric': row['against_electric'],
+            'against_grass': row['against_grass'],
+            'against_ice': row['against_ice'],
+            'against_fighting': row['against_fighting'],
+            'against_poison': row['against_poison'],
+            'against_ground': row['against_ground'],
+            'against_flying': row['against_flying'],
+            'against_psychic': row['against_psychic'],
+            'against_bug': row['against_bug'],
+            'against_rock': row['against_rock'],
+            'against_ghost': row['against_ghost'],
+            'against_dragon': row['against_dragon'],
+            'against_dark': row['against_dark'],
+            'against_steel': row['against_steel'],
+            'against_fairy': row['against_fairy']
+        }
 
     print(POKEDEX[25])
+    print(TYPE_CHART[25])
 # ==========================================
 # 2. POKEMON
 # ==========================================
@@ -141,9 +145,9 @@ class Player:
 class Battle:
     def __init__(self):
 
-        # Player Pokemon
+        # Player Pokémon
 
-        # Opponent Pokemon
+        # Opponent Pokémon
         pass
     # Battle loop
 
@@ -182,7 +186,7 @@ class Game:
 
     # Start a battle instance
 
-    # Catch Pokemon
+    # Catch Pokémon
 
     # Heal
 
