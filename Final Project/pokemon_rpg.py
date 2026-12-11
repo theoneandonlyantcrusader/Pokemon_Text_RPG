@@ -213,29 +213,44 @@ class Game:
         load_pokemon(self.generation)
         load_movesets(self.generation)
         load_move_data(self.generation)
+        
+        name = input("Enter your name: ")
+        self.player = Player(name)
+        
+        self.choose_starter(self.generation)
 
-    def run(self): # Start the game
+    def run(self): # Start the game and game loop
+        self.choose_generation()
+        self.initialize_game()
+        
+        while self.running:
+            self.main_menu()
+    
+    def main_menu(self):
+        print("1: Explore")
+        print("2: Heal Pokemon")
+        print("3: View Party")
+        
+        while True:
+            choice = int(input("Choose an action: ")).strip()
+            
+            if choice not in [1, 2, 3]:
+                print("Try again!")
+            else:
+                if choice == 1:
+                    self.random_encounter()
+                elif choice == 2:
+                    self.heal_pokemon()
+                elif choice == 3:
+                    self.view_party()
+                    
+    def random_encounter(self):
         pass
 
-    def main_menu(self):
-        while self.running:
-            self.choose_generation()
-
-            start = input("Type 'yes' to start your journey: ").strip().upper()
-            if start == 'yes':
-                self.initialize_game()
-
-    # Random encounter
-
-    # Start a battle instance
-
-    # Catch Pokémon
-
-    # Heal
-
-    # View party
-
-    def game_loop(self):
+    def heal_pokemon(self):
+        pass
+        
+    def view_party(self):
         pass
 
 # ==========================================
