@@ -47,7 +47,6 @@ def load_pokemon(generation):
 
                     POKEDEX[dex_number] = {
                         'name': row['english_name'],
-                        'gen': row['gen'],
                         'type1': row['primary_type'],
                         'type2': row['secondary_type'],
                         'hp': int(row['hp']),
@@ -86,17 +85,18 @@ def load_move_data(generation):
 
 class Pokemon:
 
-    def __init__(self, pokemon, hp, current_hp, damage, speed, moves):
+    def __init__(self, pokemon, type1, type2, hp, attack, defense, sp_attack, sp_defense, speed):
         self.pokemon = pokemon
         self.hp = hp
-        self.current_hp = current_hp
-        self.damage = damage
+        self.attack = attack
+        self.defense = defense
+        self.sp_attack = sp_attack
+        self.sp_defense = sp_defense
         self.speed = speed
-        self.moves = moves
 
     def attack(self, opponent):
         if not opponent.fainted():
-            opponent.hp -= self.damage
+            opponent.hp -= self.attack
 
     def fainted(self):
         if self.hp <= 0:
@@ -117,16 +117,17 @@ class Player:
 
     def choose_starter(self, generation):
         gen = STARTERS[generation]
+
         starters = {
-            1: f"{gen[0]}",
-            2: f"{gen[1]}",
-            3: f"{gen[2]}"
+            1: f"{POKEDEX[gen[0]]['name']}",
+            2: f"{POKEDEX[gen[1]]['name']}",
+            3: f"{POKEDEX[gen[2]]['name']}"
         }
 
         print("Choose your starter: ")
-        print(f"1: {gen[0]} - Grass")
-        print(f"2: {gen[1]} - Fire")
-        print(f"3: {gen[2]} - Water?")
+        print(f"1: {starters[1]} - Grass")
+        print(f"2: {starters[2]} - Fire")
+        print(f"3: {starters[3]} - Water")
 
         while True:
             try:
@@ -135,13 +136,16 @@ class Player:
                 if choice not in starters:
                     print("Invalid Choice: Try Again")
                 else:
+                    print(f"You chose {starters[choice]}")
                     break
 
             except ValueError:
-                print("Invalid Input")
+                print("Please type a valid number")
 
+        dex = STARTERS[generation][choice - 1] # Retrieving national_number from STARTERS
         chosen_species = starters[choice]
-        pokemon = POKEDEX[chosen_species]
+        pokemon = POKEDEX[dex]
+        print(pokemon)
 
         starter = Pokemon(chosen_species, **pokemon)
         self.add_pokemon(starter)
@@ -198,7 +202,8 @@ class Game:
         self.running = True
 
     def choose_generation(self):
-        rn = {"I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX"}
+        rn = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX"]
+        print(rn)
 
         while True:
             self.generation = input("Choose a generation from I to IX: ").strip().upper()
@@ -217,7 +222,7 @@ class Game:
         name = input("Enter your name: ")
         self.player = Player(name)
         
-        self.choose_starter(self.generation)
+        self.player.choose_starter(self.generation)
 
     def run(self): # Start the game and game loop
         self.choose_generation()
@@ -232,7 +237,7 @@ class Game:
         print("3: View Party")
         
         while True:
-            choice = int(input("Choose an action: ")).strip()
+            choice = int(input("Choose an action: ").strip())
             
             if choice not in [1, 2, 3]:
                 print("Try again!")
@@ -251,7 +256,7 @@ class Game:
         pass
         
     def view_party(self):
-        pass
+        print(self.player.party)
 
 # ==========================================
 # 6. EXECUTION
