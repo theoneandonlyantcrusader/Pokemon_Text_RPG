@@ -22,50 +22,36 @@ MOVE_DATA = {}
 # Pokemon moves_set
 MOVE_SET = {}
 
-with open("pokemon_utf8.csv", "r", newline = '', encoding='utf-8') as file:
-    reader = csv.DictReader(file)
+def load_data(generation):
+    with open("pokemon_utf8.csv", "r", newline = '', encoding='utf-8') as file:
+        reader = csv.DictReader(file)
 
-    for row in reader:
-        dex_number = int(row['national_number'])
+        for row in reader:
+            if row['gen'] == generation:
+                dex_number = int(row['national_number'])
 
-        POKEDEX[dex_number] = {
-            'name': row['english_name'],
-            'gen': row['gen'],
-            'type1': row['primary_type'],
-            'type2': row['secondary_type'],
-            'hp': int(row['hp']),
-            'attack': int(row['attack']),
-            'defense': int(row['defense']),
-            'sp_attack': int(row['sp_attack']),
-            'sp_defense': int(row['sp_defense']),
-            'speed': int(row['speed'])
-        }
+                POKEDEX[dex_number] = {
+                    'name': row['english_name'],
+                    'gen': row['gen'],
+                    'type1': row['primary_type'],
+                    'type2': row['secondary_type'],
+                    'hp': int(row['hp']),
+                    'attack': int(row['attack']),
+                    'defense': int(row['defense']),
+                    'sp_attack': int(row['sp_attack']),
+                    'sp_defense': int(row['sp_defense']),
+                    'speed': int(row['speed'])
+                }
 
-        TYPE_CHART[dex_number] = { # Later find a way to simplify this
-            'against_normal': row['against_normal'],
-            'against_fire': row['against_fire'],
-            'against_water': row['against_water'],
-            'against_electric': row['against_electric'],
-            'against_grass': row['against_grass'],
-            'against_ice': row['against_ice'],
-            'against_fighting': row['against_fighting'],
-            'against_poison': row['against_poison'],
-            'against_ground': row['against_ground'],
-            'against_flying': row['against_flying'],
-            'against_psychic': row['against_psychic'],
-            'against_bug': row['against_bug'],
-            'against_rock': row['against_rock'],
-            'against_ghost': row['against_ghost'],
-            'against_dragon': row['against_dragon'],
-            'against_dark': row['against_dark'],
-            'against_steel': row['against_steel'],
-            'against_fairy': row['against_fairy']
-        }
+                TYPE_CHART[dex_number] = {}
 
-with open("pokemon_moves.csv", "r", newline = '', encoding='utf-8') as file:
-    reader = csv.DictReader(file)
+                for column in reader.fieldnames:
+                    if column.startswith("against_"):
+                        TYPE_CHART[dex_number][column] = float(row[column])
 
-    p
+    with open("pokemon_moves.csv", "r", newline = '', encoding='utf-8') as file:
+        reader = csv.DictReader(file)
+        pass
 
 # ==========================================
 # 2. POKEMON
@@ -179,12 +165,26 @@ class Battle:
 class Game:
 
     def __init__(self):
+        self.generation = None
+        self.player = None
+        self.running = True
 
-        # Initialize player
+    def choose_generation(self):
+        rn = {"I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX"}
 
-        # Initialize game
+        while True:
+            self.generation = input("Choose a generation from I to IX: ").strip().upper()
+            if self.generation not in rn:
+                print("Invalid option")
+            else:
+                print(f"Game set to generation {self.generation}")
+                break
+
+    def initialize_game(self): # Initialize everything before game starts
         pass
-    # Start game
+
+    def run(self): # Start the game
+        pass
 
     # Main menu
 
