@@ -2,9 +2,9 @@
 # Email    : anthonycorco@umass.edu
 # Spire ID : 35889844
 
-#import pygame
 import csv
-#import random
+from pathlib import Path
+import random
 
 # ==========================================
 # 1. PREDEFINED GAME DATA
@@ -22,36 +22,63 @@ MOVE_DATA = {}
 # Pokemon moves_set
 MOVE_SET = {}
 
-def load_data(generation):
-    with open("pokemon_utf8.csv", "r", newline = '', encoding='utf-8') as file:
-        reader = csv.DictReader(file)
+STARTERS = {
+    "I": [1, 4, 7],
+    "II": [152, 155, 158],
+    "III": [252, 255, 258],
+    "IV": [387, 390, 393],
+    "V": [495, 498, 501],
+    "VI": [650, 653, 656],
+    "VII": [722, 725, 728],
+    "VIII": [810, 813, 816],
+    "IX": [906, 909, 912]
+}
 
-        for row in reader:
-            if row['gen'] == generation:
-                dex_number = int(row['national_number'])
+DATA = Path(__file__).resolve().parent / "Data"
 
-                POKEDEX[dex_number] = {
-                    'name': row['english_name'],
-                    'gen': row['gen'],
-                    'type1': row['primary_type'],
-                    'type2': row['secondary_type'],
-                    'hp': int(row['hp']),
-                    'attack': int(row['attack']),
-                    'defense': int(row['defense']),
-                    'sp_attack': int(row['sp_attack']),
-                    'sp_defense': int(row['sp_defense']),
-                    'speed': int(row['speed'])
-                }
+def load_pokemon(generation):
+    try:
+        with open(DATA / "pokemon_utf8.csv", "r", newline = '', encoding='utf-8') as file:
+            reader = csv.DictReader(file)
 
-                TYPE_CHART[dex_number] = {}
+            for row in reader:
+                if row['gen'] == generation:
+                    dex_number = int(row['national_number'])
 
-                for column in reader.fieldnames:
-                    if column.startswith("against_"):
-                        TYPE_CHART[dex_number][column] = float(row[column])
+                    POKEDEX[dex_number] = {
+                        'name': row['english_name'],
+                        'gen': row['gen'],
+                        'type1': row['primary_type'],
+                        'type2': row['secondary_type'],
+                        'hp': int(row['hp']),
+                        'attack': int(row['attack']),
+                        'defense': int(row['defense']),
+                        'sp_attack': int(row['sp_attack']),
+                        'sp_defense': int(row['sp_defense']),
+                        'speed': int(row['speed'])
+                    }
 
-    with open("pokemon_moves.csv", "r", newline = '', encoding='utf-8') as file:
-        reader = csv.DictReader(file)
-        pass
+                    TYPE_CHART[dex_number] = {}
+
+                    for column in reader.fieldnames:
+                        if column.startswith("against_"):
+                            TYPE_CHART[dex_number][column] = float(row[column])
+    except FileNotFoundError:
+        print("File Not Found")
+
+def load_movesets(generation):
+    try:
+        with open(DATA / "pokemon_moves.csv", "r", newline = '', encoding='utf-8') as file:
+            reader = csv.DictReader(file)
+    except FileNotFoundError:
+        print("File Not Found")
+
+def load_move_data(generation):
+    try:
+        with open(DATA / "moves.csv", "r", newline = '', encoding='utf-8') as file:
+            reader = csv.DictReader(file)
+    except FileNotFoundError:
+        print("File Not Found")
 
 # ==========================================
 # 2. POKEMON
@@ -88,21 +115,22 @@ class Player:
         self.party = []
         self.current_pokemon = None
 
-    def choose_starter(self, pokemon):
+    def choose_starter(self, generation):
+        gen = STARTERS[generation]
+        starters = {
+            1: f"{gen[0]}",
+            2: f"{gen[1]}",
+            3: f"{gen[2]}"
+        }
+
         print("Choose your starter: ")
-        print("1: Chespin - Grass")
-        print("2: Fennekin - Fire")
-        print("3: Froakie - Water?")
+        print(f"1: {gen[0]} - Grass")
+        print(f"2: {gen[1]} - Fire")
+        print(f"3: {gen[2]} - Water?")
 
         while True:
             try:
                 choice = int(input("Enter Choice: "))
-
-                starters = {
-                    1: "Chespin",
-                    2: "Fennekin",
-                    3: "Froakie"
-                }
 
                 if choice not in starters:
                     print("Invalid Choice: Try Again")
@@ -179,14 +207,23 @@ class Game:
             else:
                 print(f"Game set to generation {self.generation}")
                 break
+        return self.generation
 
     def initialize_game(self): # Initialize everything before game starts
-        pass
+        load_pokemon(self.generation)
+        load_movesets(self.generation)
+        load_move_data(self.generation)
 
     def run(self): # Start the game
         pass
 
-    # Main menu
+    def main_menu(self):
+        while self.running:
+            self.choose_generation()
+
+            start = input("Type 'yes' to start your journey: ").strip().upper()
+            if start == 'yes':
+                self.initialize_game()
 
     # Random encounter
 
@@ -198,12 +235,12 @@ class Game:
 
     # View party
 
-    # Main game loop
-    pass
+    def game_loop(self):
+        pass
 
 # ==========================================
 # 6. EXECUTION
 # ==========================================
 
-#game = Game()
-#game.run()
+game = Game()
+game.run()
