@@ -85,8 +85,10 @@ def load_move_data(generation):
 
 class Pokemon:
 
-    def __init__(self, pokemon, type1, type2, hp, attack, defense, sp_attack, sp_defense, speed):
-        self.pokemon = pokemon
+    def __init__(self, name, type1, type2, hp, attack, defense, sp_attack, sp_defense, speed):
+        self.name = name
+        self.type1 = type1
+        self.type2 = type2
         self.hp = hp
         self.attack = attack
         self.defense = defense
@@ -143,21 +145,39 @@ class Player:
                 print("Please type a valid number")
 
         dex = STARTERS[generation][choice - 1] # Retrieving national_number from STARTERS
-        chosen_species = starters[choice]
         pokemon = POKEDEX[dex]
-        print(pokemon)
 
-        starter = Pokemon(chosen_species, **pokemon)
+        starter = Pokemon(**pokemon)
         self.add_pokemon(starter)
 
     def add_pokemon(self, pokemon):
-        self.party.append(pokemon)
+        self.party.append(pokemon.name)
 
         if self.current_pokemon is None:
             self.current_pokemon = pokemon
 
     def switch_pokemon(self, pokemon):
-        print(self.party)
+        while True:
+            print(self.party)
+
+            try:
+                choice = input("Which Pokemon would you like to switch over?: ")
+                if choice not in self.party:
+                    print("Try again!")
+            except ValueError:
+                print("Try again!")
+
+    def get_stats(self):
+        while True:
+            print(self.party)
+
+            try:
+                choice = input("Which Pokemon's stats would you like to see?: ")
+                if choice not in self.party:
+                    print("Try again!")
+
+            except ValueError:
+                print("Try again!")
 
     def has_usable_pokemon(self):
         pass
@@ -232,22 +252,32 @@ class Game:
             self.main_menu()
     
     def main_menu(self):
-        print("1: Explore")
-        print("2: Heal Pokemon")
-        print("3: View Party")
-        
         while True:
-            choice = int(input("Choose an action: ").strip())
-            
-            if choice not in [1, 2, 3]:
+            print("1: Explore")
+            print("2: Heal Pokemon")
+            print("3: View Party")
+            print("4: QUIT")
+            print()
+
+            try:
+                choice = int(input("Choose an action: ").strip())
+                print()
+
+                if choice not in [1, 2, 3, 4]:
+                    print("Try again!")
+                else:
+                    if choice == 1:
+                        self.random_encounter()
+                    elif choice == 2:
+                        self.heal_pokemon()
+                    elif choice == 3:
+                        self.view_party()
+                    elif choice == 4:
+                        self.running = False
+                        break
+
+            except ValueError:
                 print("Try again!")
-            else:
-                if choice == 1:
-                    self.random_encounter()
-                elif choice == 2:
-                    self.heal_pokemon()
-                elif choice == 3:
-                    self.view_party()
                     
     def random_encounter(self):
         pass
@@ -256,7 +286,30 @@ class Game:
         pass
         
     def view_party(self):
-        print(self.player.party)
+        while True:
+            print(self.player.party, "\n")
+
+            print("1: Stats")
+            print("2: Switch Pokemon")
+            print("3: Back")
+            print()
+
+            try:
+                choice = int(input("Choose an action: ").strip())
+                print()
+
+                if choice not in [1, 2, 3]:
+                    print("Try again!")
+                else:
+                    if choice == 1:
+                        self.get_stats()
+                    elif choice == 2:
+                        self.player.switch_pokemon()
+                    elif choice == 3:
+                        break
+
+            except ValueError:
+                print("Try again!")
 
 # ==========================================
 # 6. EXECUTION
