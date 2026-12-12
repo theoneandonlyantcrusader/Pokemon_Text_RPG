@@ -2,9 +2,10 @@
 # Email    : anthonycorco@umass.edu
 # Spire ID : 35889844
 
-import csv
-from pathlib import Path
-import random
+import tracemalloc # memory tracking
+import csv # data
+from pathlib import Path # data
+import random # move chances
 
 # ==========================================
 # 1. PREDEFINED GAME DATA
@@ -59,7 +60,7 @@ def load_pokemon(generation):
 
                     TYPE_CHART[dex_number] = {}
 
-                    for column in reader.fieldnames:
+                    for column in reader.fieldnames: # originally hard coded, switched to this for less code
                         if column.startswith("against_"):
                             TYPE_CHART[dex_number][column] = float(row[column])
     except FileNotFoundError:
@@ -75,7 +76,7 @@ def load_movesets():
                 move_id = int(row['move_id'])
                 method = row['method']
                 level = row['level']
-
+                # less memory usage, heavy filtering
                 if dex_number in POKEDEX and method == 'Level up':  # MOVE_SET = {
                     if dex_number not in MOVE_SET:                  #   dex_number: {
                         MOVE_SET[dex_number] = {}                   #       move_id: level
@@ -276,9 +277,17 @@ class Game:
         return self.generation
 
     def initialize_game(self): # Initialize everything before game starts
+        # tracemalloc.start()
         load_pokemon(self.generation)
         load_movesets()
         load_move_data()
+
+        current, peak = tracemalloc.get_traced_memory()
+
+        # print(f"Current memory: {current / 1024 ** 2:.2f} MB")
+        # print(f"Peak memory: {peak / 1024 ** 2:.2f} MB")
+
+        # tracemalloc.stop()
         
         name = input("Enter your name: ")
         self.player = Player(name)
