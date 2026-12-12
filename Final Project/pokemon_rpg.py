@@ -16,11 +16,11 @@ POKEDEX = {}
 # Type effectiveness
 TYPE_CHART = {}
 
-# Move dictionary
-MOVE_DATA = {}
-
 # Pokemon moves_set
 MOVE_SET = {}
+
+# Move dictionary
+MOVE_DATA = {}
 
 STARTERS = {
     "I": [1, 4, 7],
@@ -65,17 +65,58 @@ def load_pokemon(generation):
     except FileNotFoundError:
         print("File Not Found")
 
-def load_movesets(generation):
+def load_movesets():
     try:
         with open(DATA / "pokemon_moves.csv", "r", newline = '', encoding='utf-8') as file:
             reader = csv.DictReader(file)
+
+            for row in reader:
+                dex_number = int(row['national_number'])
+                move_id = int(row['move_id'])
+                method = row['method']
+                level = row['level']
+
+                if dex_number in POKEDEX and method == 'Level up':  # MOVE_SET = {
+                    if dex_number not in MOVE_SET:                  #   dex_number: {
+                        MOVE_SET[dex_number] = {}                   #       move_id: level
+                                                                    #   }
+                    MOVE_SET[dex_number][move_id] = int(level)      # }
+
     except FileNotFoundError:
         print("File Not Found")
 
-def load_move_data(generation):
+def load_move_data():
+    required_moves = set() # filter what moves are necessary and avoid accidentally using national_number as move_id
+
+    for moves in MOVE_SET.values():
+        for move_id in moves:
+            required_moves.add(move_id)
+
     try:
         with open(DATA / "moves.csv", "r", newline = '', encoding='utf-8') as file:
             reader = csv.DictReader(file)
+
+            for row in reader:
+                move_id = int(row['move_id'])
+
+                if move_id in required_moves:
+
+                    MOVE_DATA[move_id] = {
+                        'move_name': row['name'],
+                        'damage_class': row['damage_class'],
+                        'power': row['power'],
+                        'accuracy': row['accuracy'],
+                        'priority': row['priority'],
+                        'target': row['target'],
+                        'effect_chance': row['effect_chance'],
+                        'ailment': row['ailment'],
+                        'ailment_chance': row['ailment_chance'],
+                        'healing': row['healing'],
+                        'stat_chance': row['stat_chance'],
+                        'min_turns': row['min_turns'],
+                        'max_turns': row['max_turns']
+                    }
+
     except FileNotFoundError:
         print("File Not Found")
 
@@ -236,8 +277,8 @@ class Game:
 
     def initialize_game(self): # Initialize everything before game starts
         load_pokemon(self.generation)
-        load_movesets(self.generation)
-        load_move_data(self.generation)
+        load_movesets()
+        load_move_data()
         
         name = input("Enter your name: ")
         self.player = Player(name)
