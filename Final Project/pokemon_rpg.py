@@ -127,7 +127,8 @@ def load_move_data():
 
 class Pokemon:
 
-    def __init__(self, name, type1, type2, hp, attack, defense, sp_attack, sp_defense, speed):
+    def __init__(self, national_id, name, type1, type2, hp, attack, defense, sp_attack, sp_defense, speed):
+        self.national_id = national_id
         self.name = name
         self.type1 = type1
         self.type2 = type2
@@ -137,6 +138,13 @@ class Pokemon:
         self.sp_attack = sp_attack
         self.sp_defense = sp_defense
         self.speed = speed
+
+    def __str__(self):
+        return (f"#: {self.national_id} | Species: {self.name}\n"
+                f"Type 1: {self.type1} | Type 2: {self.type2}\n"
+                f"Health: {self.hp} | Speed: {self.speed}\n"
+                f"Attack: {self.attack} | Defense: {self.defense}\n"
+                f"Special Attack: {self.sp_attack} | Special Defense: {self.sp_defense}\n")
 
     def attack(self, opponent):
         if not opponent.fainted():
@@ -156,7 +164,7 @@ class Player:
 
     def __init__(self, name):
         self.name = name
-        self.party = []
+        self.party = [] # Stores objects
         self.current_pokemon = None
 
     def choose_starter(self, generation):
@@ -172,6 +180,7 @@ class Player:
         print(f"1: {starters[1]} - Grass")
         print(f"2: {starters[2]} - Fire")
         print(f"3: {starters[3]} - Water")
+        print()
 
         while True:
             try:
@@ -189,40 +198,46 @@ class Player:
         dex = STARTERS[generation][choice - 1] # Retrieving national_number from STARTERS
         pokemon = POKEDEX[dex]
 
-        starter = Pokemon(**pokemon)
+        starter = Pokemon(dex, **pokemon)
         self.add_pokemon(starter)
 
     def add_pokemon(self, pokemon):
-        self.party.append(pokemon.name)
+        self.party.append(pokemon)
+        print(f"{pokemon.name} has been added to your party \n")
 
         if self.current_pokemon is None:
             self.current_pokemon = pokemon
 
-    def switch_pokemon(self, pokemon):
+    def switch_pokemon(self):
         while True:
-            print(self.party)
+            party_names = [p.name for p in self.party]
+            print(party_names, "\n") # Finding names in the objects
 
-            try:
-                choice = input("Which Pokemon would you like to switch over?: ")
-                if choice not in self.party:
-                    print("Try again!")
-            except ValueError:
-                print("Try again!")
+            choice = input("Which Pokemon would you like to switch over?: ").capitalize()
+            if choice not in party_names:
+                print("Type the name exactly!")
+            else:
+                self.current_pokemon = choice
+                break
 
     def get_stats(self):
         while True:
-            print(self.party)
+            party_names = [p.name for p in self.party]
+            print(party_names, "\n") # Finding names in the objects
 
-            try:
-                choice = input("Which Pokemon's stats would you like to see?: ")
-                if choice not in self.party:
-                    print("Try again!")
-
-            except ValueError:
+            choice = input("Which Pokemon's stats would you like to see?: ").capitalize()
+            if choice not in party_names:
                 print("Try again!")
+            else:
+                selected = next((p for p in self.party if p.name == choice), None)
+                print(selected)
+                break
 
     def has_usable_pokemon(self):
-        pass
+        for p in self.party:
+            if all(p.fainted()):
+                return False
+        return None
 
 # ==========================================
 # 4. BATTLE
@@ -337,7 +352,8 @@ class Game:
         
     def view_party(self):
         while True:
-            print(self.player.party, "\n")
+            party_names = [p.name for p in self.player.party]
+            print(party_names, "\n")
 
             print("1: Stats")
             print("2: Switch Pokemon")
@@ -352,7 +368,7 @@ class Game:
                     print("Try again!")
                 else:
                     if choice == 1:
-                        self.get_stats()
+                        self.player.get_stats()
                     elif choice == 2:
                         self.player.switch_pokemon()
                     elif choice == 3:
