@@ -162,8 +162,10 @@ class Pokemon:
 
 class Player:
 
-    def __init__(self, name):
+    def __init__(self, name, age):
         self.name = name
+        self.age = age
+        self.id_number = None
         self.party = [] # Stores objects
         self.current_pokemon = None
 
@@ -303,11 +305,15 @@ class Game:
         # print(f"Peak memory: {peak / 1024 ** 2:.2f} MB")
 
         # tracemalloc.stop()
-        
         name = input("Enter your name: ")
-        self.player = Player(name)
-        
-        self.player.choose_starter(self.generation)
+        age = int(input("Enter your age: "))
+
+        if age < 10: # Random addition: in the world of Pokémon, you have to be 10 or older to be a trainer
+            print(f"You're not old enough to be a trainer. Come back in {10 - age} year(s)")
+            self.running = False
+        else:
+            self.player = Player(name, age)
+            self.player.choose_starter(self.generation)
 
     def run(self): # Start the game and game loop
         self.choose_generation()
@@ -321,7 +327,8 @@ class Game:
             print("1: Explore")
             print("2: Heal Pokemon")
             print("3: View Party")
-            print("4: QUIT")
+            print("4: View Trainer Card")
+            print("5: QUIT")
             print()
 
             try:
@@ -338,6 +345,8 @@ class Game:
                     elif choice == 3:
                         self.view_party()
                     elif choice == 4:
+                        self.view_trainer_card()
+                    elif choice == 5:
                         self.running = False
                         break
 
@@ -349,7 +358,10 @@ class Game:
 
     def heal_pokemon(self):
         pass
-        
+
+    def view_trainer_card(self):
+        pass
+
     def view_party(self):
         while True:
             party_names = [p.name for p in self.player.party]
