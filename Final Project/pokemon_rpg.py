@@ -325,7 +325,7 @@ class Game:
     def main_menu(self):
         while True:
             print("1: Explore")
-            print("2: Heal Pokemon")
+            print("2: Pokemon Center")
             print("3: View Party")
             print("4: View Trainer Card")
             print("5: QUIT")
@@ -341,7 +341,7 @@ class Game:
                     if choice == 1:
                         self.random_encounter()
                     elif choice == 2:
-                        self.heal_pokemon()
+                        self.pokemon_center_menu()
                     elif choice == 3:
                         self.view_party()
                     elif choice == 4:
@@ -356,7 +356,7 @@ class Game:
     def random_encounter(self):
         pass
 
-    def heal_pokemon(self):
+    def pokemon_center_menu(self):
         pass
 
     def view_trainer_card(self):
