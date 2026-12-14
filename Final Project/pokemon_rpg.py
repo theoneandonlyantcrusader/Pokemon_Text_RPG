@@ -133,6 +133,7 @@ class Pokemon:
         self.type1 = type1
         self.type2 = type2
         self.hp = hp
+        self.current_hp = hp
         self.attack = attack
         self.defense = defense
         self.sp_attack = sp_attack
@@ -140,21 +141,20 @@ class Pokemon:
         self.speed = speed
 
     def __str__(self):
-        return (f"#: {self.national_id} | Species: {self.name}\n"
-                f"Type 1: {self.type1} | Type 2: {self.type2}\n"
-                f"Health: {self.hp} | Speed: {self.speed}\n"
-                f"Attack: {self.attack} | Defense: {self.defense}\n"
-                f"Special Attack: {self.sp_attack} | Special Defense: {self.sp_defense}\n")
+        return ( # Used AI for formatting help
+            f"#:              {self.national_id:<10} | Species:         {self.name}\n"
+            f"Type 1:         {self.type1:<10} | Type 2:          {self.type2}\n"
+            f"Health:         {self.hp:<10} | Speed:           {self.speed}\n"
+            f"Attack:         {self.attack:<10} | Defense:         {self.defense}\n"
+            f"Special Attack: {self.sp_attack:<10} | Special Defense: {self.sp_defense}\n"
+        )
 
-    def attack(self, opponent):
+    def perform_attack(self, opponent):
         if not opponent.fainted():
             opponent.hp -= self.attack
 
     def fainted(self):
-        if self.hp <= 0:
-            return True
-        else:
-            return False
+        return self.hp <= 0
 
 # ==========================================
 # 3. PLAYER
@@ -165,9 +165,12 @@ class Player:
     def __init__(self, name, age):
         self.name = name
         self.age = age
-        self.id_number = None
-        self.party = [] # Stores objects
+        self.id_number = random.randint(0, 999999) # Randomly generates a trainer id number for trainer card
         self.current_pokemon = None
+        self.party = []  # Stores objects
+
+    def party_names(self):
+        return [p.name for p in self.party]
 
     def choose_starter(self, generation):
         gen = STARTERS[generation]
@@ -212,34 +215,43 @@ class Player:
 
     def switch_pokemon(self):
         while True:
-            party_names = [p.name for p in self.party]
-            print(party_names, "\n") # Finding names in the objects
+            party_names = self.party_names()
+            print(party_names)
 
-            choice = input("Which Pokemon would you like to switch over?: ").capitalize()
-            if choice not in party_names:
-                print("Type the name exactly!")
-            else:
-                self.current_pokemon = choice
+            if len(party_names) == 1:
+                print("Unable to switch Pokemon at this time\n")
                 break
+            else:
+                choice = input("Which Pokemon would you like to switch over?: ").strip().capitalize()
+                if choice not in party_names:
+                    print("Type the name exactly!")
+                else:
+                    self.current_pokemon = next(
+                        p for p in self.party if p.name == choice
+                    )
+                    print(f"Main pokemon has been switched to {choice}\n")
+                    break
 
     def get_stats(self):
         while True:
-            party_names = [p.name for p in self.party]
-            print(party_names, "\n") # Finding names in the objects
+            party_names = self.party_names()
+            print(party_names)
 
-            choice = input("Which Pokemon's stats would you like to see?: ").capitalize()
-            if choice not in party_names:
-                print("Try again!")
-            else:
-                selected = next((p for p in self.party if p.name == choice), None)
-                print(selected)
+            if len(party_names) == 1:
+                selected = next((p for p in self.party if p.name == party_names[0]), None)
+                print(selected, "\n")
                 break
+            else:
+                choice = input("Which Pokemon's stats would you like to see?: ").strip().capitalize()
+                if choice not in party_names:
+                    print("Try again!")
+                else:
+                    selected = next((p for p in self.party if p.name == choice), None)
+                    print(selected, "\n")
+                    break
 
     def has_usable_pokemon(self):
-        for p in self.party:
-            if all(p.fainted()):
-                return False
-        return None
+        return any(not p.fainted() for p in self.party)
 
 # ==========================================
 # 4. BATTLE
@@ -328,66 +340,128 @@ class Game:
             print("2: Pokemon Center")
             print("3: View Party")
             print("4: View Trainer Card")
-            print("5: QUIT")
-            print()
+            print("5: QUIT\n")
 
-            try:
+            try: # Apparently there's something called exception propogation which keeps sending my other menu inputs
+                 # back to here because it catches errors from any function called within this try statement
                 choice = int(input("Choose an action: ").strip())
                 print()
-
-                if choice not in [1, 2, 3, 4]:
-                    print("Try again!")
-                else:
-                    if choice == 1:
-                        self.random_encounter()
-                    elif choice == 2:
-                        self.pokemon_center_menu()
-                    elif choice == 3:
-                        self.view_party()
-                    elif choice == 4:
-                        self.view_trainer_card()
-                    elif choice == 5:
-                        self.running = False
-                        break
-
             except ValueError:
                 print("Try again!")
-                    
+                continue
+
+            if choice not in [1, 2, 3, 4, 5]:
+                print("Try again!")
+            else:
+                if choice == 1:
+                    self.random_encounter()
+                elif choice == 2:
+                    self.pokemon_center()
+                elif choice == 3:
+                    self.view_party()
+                elif choice == 4:
+                    self.view_trainer_card()
+                elif choice == 5:
+                    self.running = False
+                    break
+
+            #except ValueError: Moving this up so it doesn't catch errors from submenus
+                #print("Try again!")
+
+    def explore(self):
+        pass
+
     def random_encounter(self):
         pass
 
-    def pokemon_center_menu(self):
+    def pokemon_center(self):
+        print("--------------")
+        print("Pokemon center")
+        print("--------------\n")
+
+        while True:
+            print(f"Nurse Joy: Hello, {self.player.name}. How can I help you?\n")
+
+            print("1: Heal Pokemon")
+            print("2: Pokeball Store")
+            print("3: Back\n")
+
+            try:
+                choice = int(input().strip())
+                print()
+            except ValueError:
+                print("Try again!")
+                continue
+
+            if choice not in [1, 2, 3]:
+                print("Try again!")
+            else:
+                if choice == 1:
+                    self.heal_pokemon()
+                elif choice == 2:
+                    self.pokeball_store()
+                elif choice == 3:
+                    break
+
+    def heal_pokemon(self):
         pass
 
-    def view_trainer_card(self):
+    def pokeball_store(self):
         pass
 
     def view_party(self):
-        while True:
-            party_names = [p.name for p in self.player.party]
-            print(party_names, "\n")
+        party_names = self.player.party_names()
+        print(party_names)
 
+        while True:
             print("1: Stats")
             print("2: Switch Pokemon")
-            print("3: Back")
-            print()
+            print("3: Back\n")
 
             try:
                 choice = int(input("Choose an action: ").strip())
                 print()
-
-                if choice not in [1, 2, 3]:
-                    print("Try again!")
-                else:
-                    if choice == 1:
-                        self.player.get_stats()
-                    elif choice == 2:
-                        self.player.switch_pokemon()
-                    elif choice == 3:
-                        break
-
             except ValueError:
                 print("Try again!")
+                continue
+
+            if choice not in [1, 2, 3]:
+                print("Try again!")
+            else:
+                if choice == 1:
+                    self.player.get_stats()
+                elif choice == 2:
+                    self.player.switch_pokemon()
+                elif choice == 3:
+                    break
+
+    def region(self): # Each generation has a specific region in the Pokémon shows/games
+        regions = {
+            "I": "Kanto",
+            "II": "Johto",
+            "III": "Hoenn",
+            "IV": "Sinnoh",
+            "V": "Unova",
+            "VI": "Kalos",
+            "VII": "Alola",
+            "VIII": "Galar",
+            "IX": "Paldea"
+        }
+        return regions.get(self.generation)
+
+    def view_trainer_card(self):
+        names = self.player.party_names()
+        names = names + ["---"] * (6 - len(names))
+
+        print (
+            f"+-------------------------+-------------------------+\n" # Used AI for formatting help
+            f"| {'Trainer Card':<23} | ID No. {self.player.id_number:<16} |\n"
+            f"+-------------------------+-------------------------+\n"
+            f"| {self.player.name:<23} | {names[0]:<11} {names[1]:<11} |\n"
+            f"| Age: {self.player.age:<18} | {names[2]:<11} {names[3]:<11} |\n"
+            f"| Region: {self.region():<15} | {names[4]:<11} {names[5]:<11} |\n"
+            f"+-------------------------+-------------------------+\n"
+        )
 
 # ==========================================
 # 6. EXECUTION
