@@ -404,7 +404,9 @@ class Game:
                     break
 
     def heal_pokemon(self):
-        pass
+        for p in self.player.party
+            self.pokemon.current_hp = self.pokemon.hp
+        print("We hope to see you again!\n")
 
     def pokeball_store(self):
         pass
