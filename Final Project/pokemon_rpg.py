@@ -128,17 +128,32 @@ def load_move_data():
 class Pokemon:
 
     def __init__(self, national_id, name, type1, type2, hp, attack, defense, sp_attack, sp_defense, speed):
+        self.level = 5
+        self.exp = 0
+
         self.national_id = national_id
         self.name = name
         self.type1 = type1
         self.type2 = type2
-        self.hp = hp
-        self.current_hp = hp
-        self.attack = attack
-        self.defense = defense
-        self.sp_attack = sp_attack
-        self.sp_defense = sp_defense
-        self.speed = speed
+
+        self.base_hp = hp
+        self.hp = self.calculate_hp()
+        self.current_hp = self.hp
+
+        self.base_attack = attack
+        self.attack = self.calculate_stat(self.base_attack)
+
+        self.base_defense = defense
+        self.defense = self.calculate_stat(self.base_defense)
+
+        self.base_sp_attack = sp_attack
+        self.sp_attack = self.calculate_stat(self.base_sp_attack)
+
+        self.base_sp_defense = sp_defense
+        self.sp_defense = self.calculate_stat(self.base_sp_defense)
+
+        self.base_speed = speed
+        self.speed = self.calculate_stat(self.base_speed)
 
     def __str__(self):
         return ( # Used AI for formatting help
@@ -149,9 +164,46 @@ class Pokemon:
             f"Special Attack: {self.sp_attack:<10} | Special Defense: {self.sp_defense}\n"
         )
 
-    def perform_attack(self, opponent):
-        if not opponent.fainted():
-            opponent.hp -= self.attack
+    def calculate_hp(self): # Increasing stats based on level and base stat
+        return (2 * self.base_hp * self.level) // 100 + self.level + 10
+
+    def calculate_stat(self, base): # All other stats besides HP
+        return (2 * base * self.level) // 100 + 5
+
+    def recalculate_stats(self, old_hp):
+        self.hp = self.calculate_hp()
+        if self.current_hp > 0:
+            self.current_hp += self.hp - old_hp
+
+        self.attack = self.calculate_stat(self.base_attack)
+        self.defense = self.calculate_stat(self.base_defense)
+        self.sp_attack = self.calculate_stat(self.base_sp_attack)
+        self.sp_defense = self.calculate_stat(self.base_sp_defense)
+        self.speed = self.calculate_stat(self.base_speed)
+
+    def exp_threshold(self): # EXP required to level up
+        return (self.level + 1) ** 3
+
+    def exp_remaining(self): # EXP remaining until next level
+        return self.exp_threshold() - self.exp
+
+    def gain_exp(self, amount):
+        self.exp += amount
+
+        while self.level < 100 and self.exp >= self.exp_threshold():
+            self.level_up()
+
+    def level_up(self):
+        old_hp = self.hp
+        self.level += 1
+
+        self.recalculate_stats(old_hp)
+
+    def take_damage(self, damage):
+        self.current_hp = max(0, self.current_hp - damage)
+
+    def heal(self, amount):
+        self.current_hp = min(self.hp, self.current_hp + amount)
 
     def fainted(self):
         return self.hp <= 0
@@ -263,28 +315,112 @@ class Player:
 # ==========================================
 
 class Battle:
-    def __init__(self):
+    def __init__(self, player, opponent_party, trainer_battle=False):
+        self.player = player
+        self.opponent_party = opponent_party
 
-        # Player Pokémon
+        self.player_pokemon = self.player.current_pokemon
+        self.opponent_pokemon = self.opponent_party[0]
 
-        # Opponent Pokémon
+        self.trainer_battle = trainer_battle
+        self.running = True
+        self.turn = 0
+
+    def run(self):
+        while self.running:
+            self.display_battle()
+            self.battle_menu()
+
+    def display_battle(self):
         pass
-    # Battle loop
 
-    # Who attacks first and turns
+    def battle_menu(self):
+        while True:
+            print(
+                f"\nWhat will {self.player_pokemon.name} do?\n"
+                "+-----------------+-----------------+\n"
+                "| 1. FIGHT        | 2. BAG          |\n"
+                "| 3. POKÉMON      | 4. RUN          |\n"
+                "+-----------------+-----------------+"
+            )
+            try:
+                choice = int(input("Select an action: ").strip())
+            except ValueError:
+                print("Please type a valid number")
+                continue
 
-    # Calculate damage
+            if choice not in [1, 2, 3, 4]:
+                print("Try again!")
+            elif choice == 1:
+                self.choose_move()
+            elif choice == 2:
+                self.open_bag()
+            elif choice == 3:
+                self.view_pokemon()
+            elif choice == 4:
+                self.run_away()
 
-    # Check type effectiveness
+    def choose_move(self): # If 1
+        print(
+            f"\nWhat will {self.player_pokemon.name} do?\n"
+            "+-----------------+-----------------+\n"
+            "| 1. FIGHT        | 2. BAG          |\n"
+            "| 3. POKÉMON      | 4. RUN          |\n"
+            "+-----------------+-----------------+"
+        )
 
-    # Choose player move
+    def open_bag(self): # If 2
+        bag = self.player.backpack()
+        for item, amount in bag.items():
+            print(f"{item}: {amount}")
 
-    # Choose enemy move
+        while True:
+            choice = input("Which item would you like to use? (type 0 to go back): ").title().strip()
 
-    # Try catch
+            if choice == "0":
+                break
 
-    # Determine winner
-    pass
+            if choice not in bag:
+                print("Try again!")
+            else: # I need to separate poke balls and potions
+                pass
+
+    def view_pokemon(self): # If 3
+        party = self.player.party_names()
+        print(party)
+
+    def run_away(self): # If 4
+        pass
+
+    def turn_order(self):
+        pass
+
+    def execute_move(self):
+        pass
+
+    def calculate_damage(self):
+        pass
+
+    def accuracy_check(self):
+        pass
+
+    def check_fainted(self):
+        pass
+
+    def switch_pokemon(self):
+        pass
+
+    def catch_pokemon(self):
+        pass
+
+    def apply_status(self):
+        pass
+
+    def status_check(self):
+        pass
+
+    def battle_rewards(self):
+        pass
 
 # ==========================================
 # 5. GAME
@@ -328,15 +464,23 @@ class Game:
 
         print(f"Welcome to the {self.region()} region!\n")
 
-        name = input("Enter your name: ")
-        age = int(input("Enter your age: "))
+        while True:
+            name = input("Enter your name: ")
 
-        if age < 10: # Random addition: in the world of Pokémon, you have to be 10 or older to be a trainer
-            print(f"You're not old enough to be a trainer. Come back in {10 - age} year(s)")
-            self.running = False
-        else:
-            self.player = Player(name, age)
-            self.player.choose_starter(self.generation)
+            try:
+                age = int(input("Enter your age (trainers must be 10 or older): "))
+            except ValueError:
+                print("Please type a valid number")
+                continue
+
+            if age < 10: # Random addition: in the world of Pokémon, you have to be 10 or older to be a trainer
+                print(f"You're not old enough to be a trainer. Come back in {10 - age} year(s)")
+                self.running = False
+                break
+            else:
+                self.player = Player(name, age)
+                self.player.choose_starter(self.generation)
+                break
 
     def run(self): # Start the game and game loop
         self.choose_generation()
@@ -355,17 +499,17 @@ class Game:
             print("2: Pokemon Center")
             print("3: View Party")
             print("4: View Trainer Card")
-            print("5: QUIT\n")
+            print("0: QUIT\n")
 
             try: # Apparently there's something called exception propogation which keeps sending my other menu inputs
                  # back to here because it catches errors from any function called within this try statement
                 choice = int(input("Choose an action: ").strip())
                 print()
             except ValueError:
-                print("Try again!")
+                print("Please type a valid number")
                 continue
 
-            if choice not in [1, 2, 3, 4, 5]:
+            if choice not in [1, 2, 3, 4, 0]:
                 print("Try again!")
             else:
                 if choice == 1:
@@ -376,7 +520,7 @@ class Game:
                     self.view_party()
                 elif choice == 4:
                     self.view_trainer_card()
-                elif choice == 5:
+                elif choice == 0:
                     self.running = False
                     break
 
@@ -385,9 +529,35 @@ class Game:
 
     def explore(self):
         while True:
-            pass
+            print("1: Explore")
+            print("2: Battle a random trainer")
+            print("3: Battle a gym leader")
+            print("0: Back\n")
+
+            try:
+                choice = int(input("What will you do?"))
+            except ValueError:
+                print("Please type a valid number")
+                continue
+
+            if choice not in [1, 2, 3, 0]:
+                print("Try again!")
+            elif choice == 1:
+                self.random_encounter()
+            elif choice == 2:
+                self.trainer_encounter()
+            elif choice == 3:
+                self.gym_encounter()
+            elif choice == 0:
+                break
 
     def random_encounter(self):
+        pass
+
+    def trainer_encounter(self):
+        pass
+
+    def gym_encounter(self):
         pass
 
     def pokemon_center(self):
@@ -400,23 +570,23 @@ class Game:
 
             print("1: Heal Pokemon")
             print("2: Pokeball Store")
-            print("3: Back\n")
+            print("0: Back\n")
 
             try:
                 choice = int(input().strip())
                 print()
             except ValueError:
-                print("Try again!")
+                print("Please type a valid number")
                 continue
 
-            if choice not in [1, 2, 3]:
+            if choice not in [1, 2, 0]:
                 print("Try again!")
             else:
                 if choice == 1:
                     self.heal_pokemon()
                 elif choice == 2:
                     self.pokeball_store()
-                elif choice == 3:
+                elif choice == 0:
                     break
 
     def heal_pokemon(self):
@@ -465,7 +635,7 @@ class Game:
                             amount = int(input(f"Clerk: How many are you purchasing?: ").strip())
                             print()
                         except ValueError:
-                            print("Try again!")
+                            print("Please type a valid number")
                             continue
 
                         confirm = input(f"Confirm purchase of {amount} {choice}? (y/n): ").lower().strip()
@@ -486,23 +656,23 @@ class Game:
         while True:
             print("1: Stats")
             print("2: Switch Pokemon")
-            print("3: Back\n")
+            print("0: Back\n")
 
             try:
                 choice = int(input("Choose an action: ").strip())
                 print()
             except ValueError:
-                print("Try again!")
+                print("Please type a valid number")
                 continue
 
-            if choice not in [1, 2, 3]:
+            if choice not in [1, 2, 0]:
                 print("Try again!")
             else:
                 if choice == 1:
                     self.player.get_stats()
                 elif choice == 2:
                     self.player.switch_pokemon()
-                elif choice == 3:
+                elif choice == 0:
                     break
 
     def region(self): # Each generation has a specific region in the Pokémon shows/games
