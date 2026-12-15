@@ -168,6 +168,8 @@ class Player:
         self.id_number = random.randint(0, 999999) # Randomly generates a trainer id number for trainer card
         self.current_pokemon = None
         self.party = []  # Stores objects
+        self.money = 0
+        self.backpack = {}
 
     def party_names(self):
         return [p.name for p in self.party]
@@ -253,6 +255,9 @@ class Player:
     def has_usable_pokemon(self):
         return any(not p.fainted() for p in self.party)
 
+    def add_item(self, item, amount):
+        self.backpack[item] = self.backpack.get(item, 0) + amount
+
 # ==========================================
 # 4. BATTLE
 # ==========================================
@@ -301,7 +306,7 @@ class Game:
             if self.generation not in rn:
                 print("Invalid option")
             else:
-                print(f"Game set to generation {self.generation}")
+                print(f"Game set to generation {self.generation}\n")
                 break
         return self.generation
 
@@ -317,6 +322,12 @@ class Game:
         # print(f"Peak memory: {peak / 1024 ** 2:.2f} MB")
 
         # tracemalloc.stop()
+        print("--------------")
+        print("-POKEMON--RPG-")
+        print("--------------\n")
+
+        print(f"Welcome to the {self.region()} region!\n")
+
         name = input("Enter your name: ")
         age = int(input("Enter your age: "))
 
@@ -335,6 +346,10 @@ class Game:
             self.main_menu()
     
     def main_menu(self):
+        print("--------------")
+        print("--Main--Menu--")
+        print("--------------\n")
+
         while True:
             print("1: Explore")
             print("2: Pokemon Center")
@@ -369,14 +384,15 @@ class Game:
                 #print("Try again!")
 
     def explore(self):
-        pass
+        while True:
+            pass
 
     def random_encounter(self):
         pass
 
     def pokemon_center(self):
         print("--------------")
-        print("Pokemon center")
+        print("Pokemon-center")
         print("--------------\n")
 
         while True:
@@ -404,12 +420,64 @@ class Game:
                     break
 
     def heal_pokemon(self):
-        for p in self.player.party
-            self.pokemon.current_hp = self.pokemon.hp
-        print("We hope to see you again!\n")
+        for pokemon in self.player.party:
+            pokemon.current_hp = pokemon.hp
+        print("Nurse Joy: All healed!")
+        print("Nurse Joy: We hope to see you again!\n")
 
     def pokeball_store(self):
-        pass
+        print("--------------")
+        print("--Poke--Mart--")
+        print("--------------\n")
+
+        stock = {
+            "Pokeball": 200,
+            "Great Ball": 600,
+            "Ultra Ball": 1200,
+            "Master Ball": 100000,
+            "Potion": 200,
+            "Super Potion": 700,
+            "Max Potion": 2500
+        }
+
+        while True:
+            print("Clerk: How may I help you?\n")
+
+            for item, price in stock.items():
+                print(f"{item}: ${price}")
+            print()
+
+            choice = input("Clerk: What would you like to purchase? (type 0 to leave): ").title().strip()
+            print()
+
+            if choice == "0":
+                print("Clerk: Thank you! Please come again!")
+                break
+
+            if choice not in stock:
+                print("Clerk: I'm sorry but we don't sell that. Is there anything else you're looking for?: ")
+            else:
+                if self.player.money < stock[choice]:
+                    print("You don't have enough money\n")
+                else:
+                    while True:
+                        try:
+                            amount = int(input(f"Clerk: How many are you purchasing?: ").strip())
+                            print()
+                        except ValueError:
+                            print("Try again!")
+                            continue
+
+                        confirm = input(f"Confirm purchase of {amount} {choice}? (y/n): ").lower().strip()
+                        print()
+                        if confirm == "n":
+                            break
+                        elif confirm == "y":
+                            self.player.money -= stock[choice]
+                            self.player.add_item(choice, amount)
+                            print(f"{amount} {choice} successfully added to your backpack\n")
+                            print(self.player.backpack)
+                            print()
 
     def view_party(self):
         party_names = self.player.party_names()
