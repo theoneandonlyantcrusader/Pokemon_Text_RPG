@@ -337,7 +337,7 @@ class Battle:
     def battle_menu(self):
         while True:
             print(
-                f"\nWhat will {self.player_pokemon.name} do?\n"
+                f"\nWhat will {self.player_pokemon.name} do?\n" # Used AI for formatting help
                 "+-----------------+-----------------+\n"
                 "| 1. FIGHT        | 2. BAG          |\n"
                 "| 3. POKÉMON      | 4. RUN          |\n"
@@ -362,10 +362,10 @@ class Battle:
 
     def choose_move(self): # If 1
         print(
-            f"\nWhat will {self.player_pokemon.name} do?\n"
+            f"\nWhat will {self.player_pokemon.name} do?\n" # Used AI for formatting help
             "+-----------------+-----------------+\n"
-            "| 1. FIGHT        | 2. BAG          |\n"
-            "| 3. POKÉMON      | 4. RUN          |\n"
+            "| 1. {move1}      | 2. {move2}      |\n"
+            "| 3. {move3}      | 4. {move4}      |\n"
             "+-----------------+-----------------+"
         )
 
@@ -468,7 +468,7 @@ class Game:
             name = input("Enter your name: ")
 
             try:
-                age = int(input("Enter your age (trainers must be 10 or older): "))
+                age = int(input("Enter your age (Trainers must be 10 or older): "))
             except ValueError:
                 print("Please type a valid number")
                 continue
@@ -499,6 +499,7 @@ class Game:
             print("2: Pokemon Center")
             print("3: View Party")
             print("4: View Trainer Card")
+            print("5: View PokeDex (all pokemon)")
             print("0: QUIT\n")
 
             try: # Apparently there's something called exception propogation which keeps sending my other menu inputs
@@ -509,7 +510,7 @@ class Game:
                 print("Please type a valid number")
                 continue
 
-            if choice not in [1, 2, 3, 4, 0]:
+            if choice not in [1, 2, 3, 4, 5, 0]:
                 print("Try again!")
             else:
                 if choice == 1:
@@ -520,6 +521,9 @@ class Game:
                     self.view_party()
                 elif choice == 4:
                     self.view_trainer_card()
+                elif choice == 5:
+                    for dex in POKEDEX:
+                        print(POKEDEX[dex])
                 elif choice == 0:
                     self.running = False
                     break
