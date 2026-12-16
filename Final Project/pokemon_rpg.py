@@ -104,6 +104,7 @@ def load_move_data():
 
                     MOVE_DATA[move_id] = {
                         'move_name': row['name'],
+                        'type': row['type'],
                         'damage_class': row['damage_class'],
                         'power': row['power'],
                         'accuracy': row['accuracy'],
@@ -136,6 +137,9 @@ class Pokemon:
         self.type1 = type1
         self.type2 = type2
 
+        self.moves = {}
+        self.move_set()
+
         self.base_hp = hp
         self.hp = self.calculate_hp()
         self.current_hp = self.hp
@@ -163,6 +167,13 @@ class Pokemon:
             f"Attack:         {self.attack:<10} | Defense:         {self.defense}\n"
             f"Special Attack: {self.sp_attack:<10} | Special Defense: {self.sp_defense}\n"
         )
+
+    def move_set(self):
+        self.moves = {}
+
+        for move_id, level in MOVE_SET[self.national_id].items():
+            if level <= self.level:
+                self.moves[move_id] = MOVE_DATA[move_id]
 
     def calculate_hp(self): # Increasing stats based on level and base stat
         return (2 * self.base_hp * self.level) // 100 + self.level + 10
@@ -206,7 +217,7 @@ class Pokemon:
         self.current_hp = min(self.hp, self.current_hp + amount)
 
     def fainted(self):
-        return self.hp <= 0
+        return self.current_hp <= 0
 
 # ==========================================
 # 3. PLAYER
@@ -267,6 +278,41 @@ class Player:
         if self.current_pokemon is None:
             self.current_pokemon = pokemon
 
+    def view_moveset(self):
+        while True:
+            party_names = self.party_names()
+            print(party_names)
+
+            if len(party_names) == 1:
+                f"|   Move   |   Type   |   Class   |   Power   |   Acc   |"
+                f"---------------------------------------------------------------"
+                for move in self.party[0].moves.values():
+                    print(
+                        f"| {move['move_name']:<18} "
+                        f"| {move['type']:<10} "
+                        f"| {move['damage_class']:<10} "
+                        f"| {move['power']:>5} "
+                        f"| {move['accuracy']:>5} |\n"
+                    )
+                break
+            else:
+                choice = input("Which Pokemon's moveset would you like to view?: ")
+                if choice not in party_names:
+                    print("Type the name exactly!")
+                else:
+                    for pokemon in self.party:
+                        if choice == pokemon.name:
+                            f"|   Move   |   Type   |   Class   |   Power   |   Acc   |"
+                            f"---------------------------------------------------------------"
+                            for move in pokemon.moves.values():
+                                print(
+                                    f"| {move['move_name']:<18} "
+                                    f"| {move['type']:<10} "
+                                    f"| {move['damage_class']:<10} "
+                                    f"| {move['power']:>5} "
+                                    f"| {move['accuracy']:>5} |\n"
+                                )
+
     def switch_pokemon(self):
         while True:
             party_names = self.party_names()
@@ -320,7 +366,7 @@ class Battle:
         self.opponent_party = opponent_party
 
         self.player_pokemon = self.player.current_pokemon
-        self.opponent_pokemon = self.opponent_party[0]
+        #self.opponent_pokemon = self.opponent_party[0]
 
         self.trainer_battle = trainer_battle
         self.running = True
@@ -361,13 +407,17 @@ class Battle:
                 self.run_away()
 
     def choose_move(self): # If 1
-        print(
-            f"\nWhat will {self.player_pokemon.name} do?\n" # Used AI for formatting help
-            "+-----------------+-----------------+\n"
-            "| 1. {move1}      | 2. {move2}      |\n"
-            "| 3. {move3}      | 4. {move4}      |\n"
-            "+-----------------+-----------------+"
-        )
+        f"\nWhat will {self.player_pokemon.name} do?: \n"  # Used AI for formatting help
+        f"|   Move   |   Type   |   Class   |   Power   |   Acc   |"
+        f"---------------------------------------------------------------"
+        for move in self.player.moves.values():
+            print(
+                f"| {move['move_name']:<18} "
+                f"| {move['type']:<10} "
+                f"| {move['damage_class']:<10} "
+                f"| {move['power']:>5} "
+                f"| {move['accuracy']:>5} |\n"
+            )
 
     def open_bag(self): # If 2
         bag = self.player.backpack()
@@ -514,7 +564,7 @@ class Game:
                 print("Try again!")
             else:
                 if choice == 1:
-                    self.random_encounter()
+                    self.explore()
                 elif choice == 2:
                     self.pokemon_center()
                 elif choice == 3:
@@ -533,7 +583,7 @@ class Game:
 
     def explore(self):
         while True:
-            print("1: Explore")
+            print("1: Battle a wild Pokemon")
             print("2: Battle a random trainer")
             print("3: Battle a gym leader")
             print("0: Back\n")
@@ -556,7 +606,8 @@ class Game:
                 break
 
     def random_encounter(self):
-        pass
+        battle = Battle(self.player, self.player)
+        battle.battle_menu()
 
     def trainer_encounter(self):
         pass
@@ -660,6 +711,7 @@ class Game:
         while True:
             print("1: Stats")
             print("2: Switch Pokemon")
+            print("3: View Movesets")
             print("0: Back\n")
 
             try:
@@ -669,13 +721,15 @@ class Game:
                 print("Please type a valid number")
                 continue
 
-            if choice not in [1, 2, 0]:
+            if choice not in [1, 2, 3, 0]:
                 print("Try again!")
             else:
                 if choice == 1:
                     self.player.get_stats()
                 elif choice == 2:
                     self.player.switch_pokemon()
+                elif choice == 3:
+                    self.player.view_moveset()
                 elif choice == 0:
                     break
 
