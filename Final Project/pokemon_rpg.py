@@ -383,7 +383,7 @@ class Battle:
     def battle_menu(self):
         while True:
             print(
-                f"\nWhat will {self.player_pokemon.name} do?\n" # Used AI for formatting help
+                f"\nWhat will {self.player_pokemon.name} do?: \n" # Used AI for formatting help
                 "+-----------------+-----------------+\n"
                 "| 1. FIGHT        | 2. BAG          |\n"
                 "| 3. POKÉMON      | 4. RUN          |\n"
