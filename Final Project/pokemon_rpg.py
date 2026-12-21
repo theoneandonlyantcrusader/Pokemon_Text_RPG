@@ -37,7 +37,7 @@ STARTERS = {
 
 DATA = Path(__file__).resolve().parent / "Data"
 
-def load_pokemon(generation):
+def load_pokemon(generation): # Loading Pokémon from "pokemon_utf8.csv" but only loads those from the chosen generation to save space
     try:
         with open(DATA / "pokemon_utf8.csv", "r", newline = '', encoding='utf-8') as file:
             reader = csv.DictReader(file)
@@ -66,7 +66,7 @@ def load_pokemon(generation):
     except FileNotFoundError:
         print("File Not Found")
 
-def load_movesets():
+def load_movesets(): # Loads moveset information from "pokemon_moves.csv"
     try:
         with open(DATA / "pokemon_moves.csv", "r", newline = '', encoding='utf-8') as file:
             reader = csv.DictReader(file)
@@ -86,7 +86,7 @@ def load_movesets():
     except FileNotFoundError:
         print("File Not Found")
 
-def load_move_data():
+def load_move_data(): # Loads data from "moves.csv" for each move
     required_moves = set() # filter what moves are necessary and avoid accidentally using national_number as move_id
 
     for moves in MOVE_SET.values():
@@ -126,7 +126,7 @@ def load_move_data():
 # 2. POKEMON
 # ==========================================
 
-class Pokemon:
+class Pokemon: # Has everything about a Pokémon
 
     def __init__(self, national_id, name, type1, type2, hp, attack, defense, sp_attack, sp_defense, speed):
         self.level = 5
@@ -198,7 +198,7 @@ class Pokemon:
     def exp_remaining(self): # EXP remaining until next level
         return self.exp_threshold() - self.exp
 
-    def gain_exp(self, amount):
+    def gain_exp(self, amount): # When defeating an opponent, an amount of exp is given
         self.exp += amount
 
         while self.level < 100 and self.exp >= self.exp_threshold():
@@ -208,13 +208,13 @@ class Pokemon:
         old_hp = self.hp
         self.level += 1
 
-        self.recalculate_stats(old_hp)
+        self.recalculate_stats(old_hp) # Recalculates so current hp stays proportional to max hp
 
     def take_damage(self, damage):
-        self.current_hp = max(0, self.current_hp - damage)
+        self.current_hp = max(0, self.current_hp - damage) # max so hp doesn't go below 0
 
     def heal(self, amount):
-        self.current_hp = min(self.hp, self.current_hp + amount)
+        self.current_hp = min(self.hp, self.current_hp + amount) # min so you can't heal above max health
 
     def fainted(self):
         return self.current_hp <= 0
@@ -223,7 +223,7 @@ class Pokemon:
 # 3. PLAYER
 # ==========================================
 
-class Player:
+class Player: # Everything about a player including items and Pokémon on hand
 
     def __init__(self, name, age):
         self.name = name
@@ -237,7 +237,7 @@ class Player:
     def party_names(self):
         return [p.name for p in self.party]
 
-    def choose_starter(self, generation):
+    def choose_starter(self, generation): # Runs before the game fully begins to have at least one on hand
         gen = STARTERS[generation]
 
         starters = {
@@ -278,7 +278,7 @@ class Player:
         if self.current_pokemon is None:
             self.current_pokemon = pokemon
 
-    def view_moveset(self):
+    def view_moveset(self): # See moveset and each move's information
         while True:
             party_names = self.party_names()
             print(party_names)
@@ -318,7 +318,7 @@ class Player:
             party_names = self.party_names()
             print(party_names)
 
-            if len(party_names) == 1:
+            if len(party_names) == 1: # Can't switch if you have only one
                 print("Unable to switch Pokemon at this time\n")
                 break
             else:
@@ -332,7 +332,7 @@ class Player:
                     print(f"Main pokemon has been switched to {choice}\n")
                     break
 
-    def get_stats(self):
+    def get_stats(self): # Gets stats of a Pokémon
         while True:
             party_names = self.party_names()
             print(party_names)
@@ -350,7 +350,7 @@ class Player:
                     print(selected, "\n")
                     break
 
-    def has_usable_pokemon(self):
+    def has_usable_pokemon(self): # Checks if there are more Pokémon left to fight
         return any(not p.fainted() for p in self.party)
 
     def add_item(self, item, amount):
@@ -476,14 +476,14 @@ class Battle:
 # 5. GAME
 # ==========================================
 
-class Game:
+class Game: # Game loop and running functions and menus
 
     def __init__(self):
         self.generation = None
         self.player = None
         self.running = True
 
-    def choose_generation(self):
+    def choose_generation(self): # Runs first
         rn = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX"]
         print(rn)
 
@@ -497,7 +497,7 @@ class Game:
         return self.generation
 
     def initialize_game(self): # Initialize everything before game starts
-        # tracemalloc.start()
+        # tracemalloc.start() # Check memory usage
         load_pokemon(self.generation)
         load_movesets()
         load_move_data()
@@ -533,13 +533,13 @@ class Game:
                 break
 
     def run(self): # Start the game and game loop
-        self.choose_generation()
+        self.choose_generation() # First thing to run
         self.initialize_game()
         
         while self.running:
             self.main_menu()
     
-    def main_menu(self):
+    def main_menu(self): # You see this menu the most throughout the game
         print("--------------")
         print("--Main--Menu--")
         print("--------------\n")
@@ -615,7 +615,7 @@ class Game:
     def gym_encounter(self):
         pass
 
-    def pokemon_center(self):
+    def pokemon_center(self): # Center's main menu
         print("--------------")
         print("Pokemon-center")
         print("--------------\n")
@@ -644,7 +644,7 @@ class Game:
                 elif choice == 0:
                     break
 
-    def heal_pokemon(self):
+    def heal_pokemon(self): # Heals all Pokémon
         for pokemon in self.player.party:
             pokemon.current_hp = pokemon.hp
         print("Nurse Joy: All healed!")
@@ -704,7 +704,7 @@ class Game:
                             print(self.player.backpack)
                             print()
 
-    def view_party(self):
+    def view_party(self): # See your Pokémon on hand
         party_names = self.player.party_names()
         print(party_names)
 
@@ -747,7 +747,7 @@ class Game:
         }
         return regions.get(self.generation)
 
-    def view_trainer_card(self):
+    def view_trainer_card(self): # Fun addition
         names = self.player.party_names()
         names = names + ["---"] * (6 - len(names))
 
