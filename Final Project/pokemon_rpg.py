@@ -232,7 +232,9 @@ class Player: # Everything about a player including items and Pokémon on hand
         self.current_pokemon = None
         self.party = []  # Stores objects
         self.money = 0
-        self.backpack = {}
+        self.backpack = {
+            'Pokeball': 3
+        }
 
     def party_names(self):
         return [p.name for p in self.party]
@@ -420,7 +422,7 @@ class Battle:
             )
 
     def open_bag(self): # If 2
-        bag = self.player.backpack()
+        bag = self.player.backpack
         for item, amount in bag.items():
             print(f"{item}: {amount}")
 
@@ -548,8 +550,9 @@ class Game: # Game loop and running functions and menus
             print("1: Explore")
             print("2: Pokemon Center")
             print("3: View Party")
-            print("4: View Trainer Card")
-            print("5: View PokeDex (all pokemon)")
+            print("4: View Bag")
+            print("5: View Trainer Card")
+            print("6: View PokeDex (all pokemon)")
             print("0: QUIT\n")
 
             try: # Apparently there's something called exception propogation which keeps sending my other menu inputs
@@ -560,7 +563,7 @@ class Game: # Game loop and running functions and menus
                 print("Please type a valid number")
                 continue
 
-            if choice not in [1, 2, 3, 4, 5, 0]:
+            if choice not in [1, 2, 3, 4, 5, 6, 0]:
                 print("Try again!")
             else:
                 if choice == 1:
@@ -570,8 +573,10 @@ class Game: # Game loop and running functions and menus
                 elif choice == 3:
                     self.view_party()
                 elif choice == 4:
-                    self.view_trainer_card()
+                    self.view_bag()
                 elif choice == 5:
+                    self.view_trainer_card()
+                elif choice == 6:
                     for dex in POKEDEX:
                         print(POKEDEX[dex])
                 elif choice == 0:
@@ -732,6 +737,9 @@ class Game: # Game loop and running functions and menus
                     self.player.view_moveset()
                 elif choice == 0:
                     break
+
+    def view_bag(self):
+        print(self.player.backpack, "\n")
 
     def region(self): # Each generation has a specific region in the Pokémon shows/games
         regions = {
